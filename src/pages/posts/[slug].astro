@@ -39,6 +39,12 @@ function formatDate(date: Date): string {
           <span> · [{post.data.tags.join(', ')}]</span>
         )}
       </p>
+      <p class="post-badge">
+        <span class="human-badge" tabindex="0" aria-describedby="human-badge-note">Written by a human</span>
+        <span class="human-badge-note" id="human-badge-note" role="tooltip">
+          This post was written fully by a human. Any work done by AI will be mentioned explicitly. Writing is thinking
+        </span>
+      </p>
     </header>
     <div is-="typography-block">
       <Content />

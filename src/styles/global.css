@@ -257,6 +257,41 @@
     overflow-wrap: anywhere;
   }
 
+  .post-badge {
+    position: relative;
+    margin-top: 0.75lh;
+  }
+
+  /* The look of WebTUI's badge, without importing badge.css for one use. */
+  .human-badge {
+    display: inline-block;
+    padding: 0 1ch;
+    background-color: var(--green);
+    color: var(--background0);
+    white-space: nowrap;
+    cursor: help;
+  }
+
+  /* Shown on focus as well as hover: a tap focuses the badge, so the note
+     also opens on a phone, and from the keyboard. */
+  .human-badge-note {
+    position: absolute;
+    top: calc(100% + 0.5lh);
+    left: 0;
+    z-index: 1;
+    width: max-content;
+    max-width: min(48ch, 100%);
+    padding: 0.5lh 1ch;
+    background-color: var(--background1);
+    border: 1px solid var(--overlay0);
+    color: var(--text);
+    visibility: hidden;
+  }
+
+  .human-badge:is(:hover, :focus) + .human-badge-note {
+    visibility: visible;
+  }
+
   .post-backlink {
     margin-top: 1lh;
   }
