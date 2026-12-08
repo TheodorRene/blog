@@ -1,27 +1,27 @@
 ---
-title: "No American content"
+title: "No American content for 2027"
 date: "2026-12-08T16:51:37+01:00"
 description: ""
 tags: []
 draft: false
 ---
 
-#  No American Content 2027 
-
 Culture is a living thing, it breathes, it lives it, it
 dies, it studied, its forgotten.
 
 It makes us human
 
+The vastness of cultures enriches the world, and unfortunately through
+globalization some of the uniqueness is lost. The lines between are getting
+blurry.
+
 You might say it develops naturally, it's just "there"; a passive part of our
 existence. But culture also exists by explicit choices that are made to "change"
 culture. In 2027 I'm taking an active choice in what culture I consume.
 
-Culture enriches the world, and unfortunately through globalization some of that
-uniqueness that each culture has is being reduced.
-
-I argue that the biggest factor is the united states of America. Through Hollywood,
-social media and political reach it has engulfed the world.
+I argue that the biggest factor in this change is the united states of America.
+Through Hollywood, social media and its political reach American culture has
+engulfed the world.
 
 They won the global culture war. The modern world is viewed through their
 cultural lense. 
@@ -53,6 +53,9 @@ over a period of time:
 | Netflix          | 2013–2026   | titles watched (2,597)         |    71.9% |        24.4% |    3.7% |
 | YouTube          | 2019–2026   | videos watched (91,468)        |    14.6% |        12.6% |   72.8% |
 
+
+From my data we can see I really enjoy and consume American content, I just know
+there is so much more out there to be explore.
 
 If you consider joining, do send me an message or an email, and I'll hold you to
 it.
