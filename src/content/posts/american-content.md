@@ -1,5 +1,5 @@
 ---
-title: "No American content for 2027"
+title: "No American content in 2027"
 date: "2026-12-08T16:51:37+01:00"
 description: ""
 tags: []
