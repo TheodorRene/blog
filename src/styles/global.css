@@ -313,6 +313,50 @@
     margin-bottom: 1lh;
   }
 
+  /* ── Tables ── */
+  /* The wrapper comes from plugins/rehype-table-scroll.mjs. Cells wrap first;
+     the table only scrolls once it cannot fit even then, as on a phone. A
+     size down from the prose, like inline code, so a six-column table still
+     fits the 80ch column one line per row. */
+  [is-~="typography-block"] .table-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    font-size: 0.85rem;
+  }
+
+  [is-~="typography-block"] table {
+    border-collapse: collapse;
+  }
+
+  [is-~="typography-block"] :is(th, td) {
+    padding: 0.25lh 1ch;
+    vertical-align: top;
+  }
+
+  [is-~="typography-block"] :is(th, td):first-child {
+    padding-left: 0;
+  }
+
+  [is-~="typography-block"] :is(th, td):last-child {
+    padding-right: 0;
+  }
+
+  [is-~="typography-block"] th {
+    vertical-align: bottom;
+    border-bottom: 1px solid var(--overlay0);
+  }
+
+  /* Browsers centre th. The markdown column alignment arrives as an `align`
+     attribute, which any rule here would beat, so only unaligned headers are
+     set. */
+  [is-~="typography-block"] th:not([align]) {
+    text-align: left;
+  }
+
+  [is-~="typography-block"] tbody tr + tr td {
+    border-top: 1px solid var(--background2);
+  }
+
   /* ── Code blocks: spacious, readable ── */
   [is-~="typography-block"] figure,
   [is-~="typography-block"] pre {

@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSlug from 'rehype-slug';
 import rehypeImageSizes from './plugins/rehype-image-sizes.mjs';
+import rehypeTableScroll from './plugins/rehype-table-scroll.mjs';
 
 export default defineConfig({
   site: 'https://blog.theodorc.no',
@@ -38,6 +39,7 @@ export default defineConfig({
         },
       ],
       rehypeImageSizes,
+      rehypeTableScroll,
     ],
     shikiConfig: {
       theme: 'gruvbox-dark-medium',
