@@ -12,24 +12,23 @@ dies, it studied, its forgotten.
 It makes us human
 
 The vastness of cultures enriches the world, and unfortunately through
-globalization some of the uniqueness is lost. The lines between are getting
-blurry.
+globalization some of the uniqueness is lost.
 
 You might say it develops naturally, it's just "there"; a passive part of our
 existence. But culture also exists by explicit choices that are made to "change"
 culture. In 2027 I'm taking an active choice in what culture I consume.
 
-I argue that the biggest factor in this change is the united states of America.
-Through Hollywood, social media and its political reach American culture has
-engulfed the world.
+I argue that the biggest factor in blurring the lines between cultures is the
+united states of America. Through Hollywood, social media and its political
+reach American culture has engulfed the world.
 
-They won the global culture war. The modern world is viewed through their
+They won the global culture war. The modern world is often viewed through their
 cultural lense. 
 
 It doesn't have to be that way. 
 
 For the year of 2027, I will, to the best of my efforts, avoid any american
-entertainment. 
+entertainment:
 
 - No movies
 - No music
@@ -38,7 +37,7 @@ entertainment.
 - No podcasts
 
 I will also limit other culturally relevant modes of consumption like social
-media, food, clothing etc, but the main scope is entertainment.
+media, food, clothing etc, but the main scope is american entertainment.
 
 This way I'll force myself to engage and learn about other cultures.
 
@@ -54,8 +53,10 @@ over a period of time:
 | YouTube          | 2019–2026   | videos watched (91,468)        |    14.6% |        12.6% |   72.8% |
 
 
-From my data we can see I really enjoy and consume American content, I just know
-there is so much more out there to be explore.
+I also saw 3 big American movies in the cinema.
+
+From my data we can see I enjoy and consume American content, I just know there
+is so much more out there to be explore.
 
 If you consider joining, do send me an message or an email, and I'll hold you to
 it.
