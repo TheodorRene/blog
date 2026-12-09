@@ -6,8 +6,8 @@ tags: []
 draft: false
 ---
 
-Culture is a living thing, it breathes, it lives it, it
-dies, it studied, its forgotten.
+Culture is a living thing, it breathes, it lives, it dies, its studied, its
+forgotten.
 
 It makes us human
 
