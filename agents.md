@@ -26,6 +26,7 @@ Dark mode only — no light/dark toggle.
 | `src/content.config.ts` | Content collection schema (Astro 6 style with `glob()` loader) |
 | `src/styles/global.css` | All styling: WebTUI imports, Gruvbox theme, variable aliases, typography rules, code block styling |
 | `src/layouts/Base.astro` | Shared layout with nav bar and footer |
+| `src/components/Lightbox.astro` | Click a post image to see it full screen, with wheel, pinch and click zoom |
 | `src/pages/index.astro` | Blog index with terminal-style post listing |
 | `src/pages/posts/[slug].astro` | Individual post pages |
 | `src/pages/talks/index.astro` | Talks listing page |

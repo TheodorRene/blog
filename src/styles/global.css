@@ -348,6 +348,118 @@
     margin-bottom: 1lh;
   }
 
+  /* ── Lightbox: see src/components/Lightbox.astro ── */
+  /* The button the script wraps around a post image. The image's margins move
+     to the button, so they still collapse with the paragraph's as before. */
+  [is-~="typography-block"] .lightbox-trigger {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin-block: 1lh;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: zoom-in;
+  }
+
+  [is-~="typography-block"] .lightbox-trigger > img {
+    margin: 0;
+  }
+
+  .lightbox-trigger:focus-visible,
+  .lightbox-close:focus-visible {
+    outline: 1px solid var(--blue);
+    outline-offset: 2px;
+  }
+
+  html:has(.lightbox[open]) {
+    overflow: hidden;
+  }
+
+  /* The dialog is the whole screen, so it carries the background itself:
+     ::backdrop cannot read the theme's variables in older browsers. */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    background: var(--background0);
+    color: var(--text);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    /* Pinch and drag are handled by the script, not the browser. */
+    touch-action: none;
+  }
+
+  .lightbox::backdrop {
+    background: transparent;
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 1ch;
+    right: 2ch;
+    z-index: 1;
+    padding: 0.25lh 1ch;
+    border: 0;
+    background: var(--background0);
+    font: inherit;
+    color: var(--blue);
+    cursor: pointer;
+  }
+
+  .lightbox-close:hover {
+    text-decoration: underline;
+  }
+
+  .lightbox-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3lh 2ch;
+    container-type: size;
+  }
+
+  /* Sized from the full image's dimensions, not the file that happens to be
+     loaded: fit the stage, never past the image's own width. */
+  .lightbox-img {
+    display: block;
+    flex: none;
+    width: min(100cqw, 100cqh * var(--w) / var(--h), var(--w) * 1px);
+    height: auto;
+    aspect-ratio: var(--w) / var(--h);
+    transform-origin: 0 0;
+    cursor: zoom-in;
+    user-select: none;
+  }
+
+  .lightbox.is-zoomed .lightbox-img {
+    cursor: grab;
+  }
+
+  .lightbox.is-dragging .lightbox-img {
+    cursor: grabbing;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox-img.is-animating {
+      transition: transform 0.2s ease-out;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .lightbox-stage {
+      padding-inline: 0;
+    }
+  }
+
   /* ── Tables ── */
   /* The wrapper comes from plugins/rehype-table-scroll.mjs. Cells wrap first;
      the table only scrolls once it cannot fit even then, as on a phone. A

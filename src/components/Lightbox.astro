@@ -1,0 +1,242 @@
+---
+/**
+ * Click an image in a post to see it large. Wheel, pinch or a click on the
+ * image zooms, dragging pans, Escape or a click beside the image closes.
+ *
+ * The triggers are added by the script, so without JS the images stay plain
+ * images rather than buttons that do nothing.
+ */
+---
+
+<dialog class="lightbox" aria-label="Enlarged image">
+  <button type="button" class="lightbox-close">close</button>
+  <div class="lightbox-stage">
+    <img class="lightbox-img" alt="" draggable="false" />
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
+  const stage = dialog.querySelector<HTMLElement>('.lightbox-stage')!;
+  const view = dialog.querySelector<HTMLImageElement>('.lightbox-img')!;
+
+  /** How far a click on the image zooms in. */
+  const CLICK_ZOOM = 2.5;
+  /** Pixels a pointer may travel and still count as a click rather than a drag. */
+  const DRAG_SLOP = 6;
+
+  type Point = { x: number; y: number };
+
+  // The image is drawn at `translate(x, y) scale(scale)` from its top-left
+  // corner, on top of where the layout put it.
+  let scale = 1;
+  let x = 0;
+  let y = 0;
+
+  const pointers = new Map<number, Point>();
+  let dragStart: Point = { x: 0, y: 0 };
+  let dragged = false;
+  /** Counts opens, so a full-size file that arrives late is not put on the wrong image. */
+  let openings = 0;
+
+  for (const img of document.querySelectorAll<HTMLImageElement>('[is-~="typography-block"] img')) {
+    if (img.closest('a, button')) continue;
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'lightbox-trigger';
+    trigger.setAttribute('aria-haspopup', 'dialog');
+    trigger.setAttribute('aria-label', img.alt ? `Enlarge image: ${img.alt}` : 'Enlarge image');
+    img.replaceWith(trigger);
+    trigger.append(img);
+    trigger.addEventListener('click', () => open(img));
+  }
+
+  function open(img: HTMLImageElement) {
+    // `src` is the full-size file; the page shows a smaller one from the
+    // srcset. Start with what is already loaded and swap when the rest is in.
+    // The box is sized from the full image's dimensions, so the swap does not
+    // move anything.
+    const full = img.src;
+    const opening = ++openings;
+    view.style.setProperty('--w', img.getAttribute('width') ?? String(img.naturalWidth));
+    view.style.setProperty('--h', img.getAttribute('height') ?? String(img.naturalHeight));
+    view.alt = img.alt;
+    view.src = img.currentSrc || full;
+    if (view.src !== full) {
+      const loader = new Image();
+      loader.src = full;
+      loader
+        .decode()
+        .then(() => {
+          if (dialog.open && opening === openings) view.src = full;
+        })
+        .catch(() => {});
+    }
+
+    reset();
+    dialog.showModal();
+  }
+
+  function reset() {
+    scale = 1;
+    x = 0;
+    y = 0;
+    pointers.clear();
+    render();
+  }
+
+  function render(animate = false) {
+    view.classList.toggle('is-animating', animate);
+    view.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    dialog.classList.toggle('is-zoomed', scale > 1);
+  }
+
+  /** Zoom to `next`, keeping the point under (cx, cy) where it is. */
+  function zoomAt(next: number, cx: number, cy: number) {
+    // Twice the file's own resolution, and never less than 4x the fitted size.
+    const max = Math.max(4, (2 * view.naturalWidth) / view.offsetWidth);
+    next = Math.min(Math.max(next, 1), max);
+
+    // offsetLeft/Top ignore the transform: they are the layout position, and
+    // the stage sits at the viewport's origin.
+    const ratio = next / scale;
+    x = cx - view.offsetLeft - ratio * (cx - view.offsetLeft - x);
+    y = cy - view.offsetTop - ratio * (cy - view.offsetTop - y);
+    scale = next;
+    clamp();
+  }
+
+  /** Keep the image on screen: centred while it fits, edge to edge once it does not. */
+  function clamp() {
+    if (scale < 1.01) {
+      scale = 1;
+      x = 0;
+      y = 0;
+      return;
+    }
+    x = clampAxis(x, view.offsetLeft, view.offsetWidth * scale, stage.clientWidth);
+    y = clampAxis(y, view.offsetTop, view.offsetHeight * scale, stage.clientHeight);
+  }
+
+  function clampAxis(offset: number, start: number, size: number, room: number) {
+    if (size <= room) return (room - size) / 2 - start;
+    return Math.min(-start, Math.max(room - size - start, offset));
+  }
+
+  function onImage(px: number, py: number) {
+    const rect = view.getBoundingClientRect();
+    return px >= rect.left && px <= rect.right && py >= rect.top && py <= rect.bottom;
+  }
+
+  stage.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.preventDefault();
+    stage.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (pointers.size === 1) {
+      dragStart = { x: event.clientX, y: event.clientY };
+      dragged = false;
+    } else {
+      // A second finger makes it a pinch, never a tap.
+      dragged = true;
+    }
+    render();
+  });
+
+  stage.addEventListener('pointermove', (event) => {
+    const previous = pointers.get(event.pointerId);
+    if (!previous) return;
+    const current = { x: event.clientX, y: event.clientY };
+
+    if (pointers.size === 1) {
+      if (!dragged && Math.hypot(current.x - dragStart.x, current.y - dragStart.y) < DRAG_SLOP) return;
+      dragged = true;
+      dialog.classList.add('is-dragging');
+      if (scale > 1) {
+        x += current.x - previous.x;
+        y += current.y - previous.y;
+        clamp();
+      }
+    } else if (pointers.size === 2) {
+      const other = [...pointers].find(([id]) => id !== event.pointerId)![1];
+      const before = midpoint(previous, other);
+      const after = midpoint(current, other);
+      zoomAt((scale * distance(current, other)) / distance(previous, other), before.x, before.y);
+      x += after.x - before.x;
+      y += after.y - before.y;
+      clamp();
+    }
+
+    pointers.set(event.pointerId, current);
+    render();
+  });
+
+  function release(event: PointerEvent) {
+    pointers.delete(event.pointerId);
+    if (pointers.size === 0) dialog.classList.remove('is-dragging');
+  }
+
+  stage.addEventListener('pointerup', release);
+  stage.addEventListener('pointercancel', release);
+
+  // Clicks are taken from the dialog, not the image: with the pointer
+  // captured, the click lands on the stage. Closing on click rather than on
+  // pointerup also keeps a tap from falling through to a link on the page.
+  dialog.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('.lightbox-close')) {
+      dialog.close();
+      return;
+    }
+    if (dragged) return;
+    if (!onImage(event.clientX, event.clientY)) {
+      dialog.close();
+      return;
+    }
+    if (scale > 1) {
+      scale = 1;
+      clamp();
+    } else {
+      zoomAt(CLICK_ZOOM, event.clientX, event.clientY);
+    }
+    render(true);
+  });
+
+  dialog.addEventListener(
+    'wheel',
+    (event) => {
+      event.preventDefault();
+      // Firefox reports a mouse wheel in lines. A trackpad pinch arrives as a
+      // wheel event with ctrlKey and small deltas, so it gets a higher rate.
+      const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+      const rate = event.ctrlKey ? 0.01 : 0.002;
+      zoomAt(scale * Math.exp(-delta * rate), event.clientX, event.clientY);
+      render();
+    },
+    { passive: false },
+  );
+
+  dialog.addEventListener('keydown', (event) => {
+    const cx = stage.clientWidth / 2;
+    const cy = stage.clientHeight / 2;
+    if (event.key === '+' || event.key === '=') zoomAt(scale * 1.5, cx, cy);
+    else if (event.key === '-') zoomAt(scale / 1.5, cx, cy);
+    else if (event.key === '0') zoomAt(1, cx, cy);
+    else return;
+    render(true);
+  });
+
+  dialog.addEventListener('close', reset);
+  window.addEventListener('resize', () => {
+    if (dialog.open) reset();
+  });
+
+  function midpoint(a: Point, b: Point): Point {
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  }
+
+  function distance(a: Point, b: Point) {
+    return Math.hypot(a.x - b.x, a.y - b.y) || 1;
+  }
+</script>

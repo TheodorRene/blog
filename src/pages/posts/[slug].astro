@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Lightbox from '../../components/Lightbox.astro';
 import type { GetStaticPaths } from 'astro';
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -54,4 +55,5 @@ function formatDate(date: Date): string {
       <a href="/">&larr; back to posts</a>
     </p>
   </article>
+  <Lightbox />
 </Base>
